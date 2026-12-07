@@ -6,10 +6,6 @@ use App\Repository\ProductPriceHistoryRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Price change of a product, written by the PostgreSQL trigger trg_product_log_price.
- * The application only reads it.
- */
 #[ORM\Entity(repositoryClass: ProductPriceHistoryRepository::class, readOnly: true)]
 class ProductPriceHistory
 {

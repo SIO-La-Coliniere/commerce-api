@@ -6,10 +6,7 @@ use App\Repository\ProductArchiveRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Copy of a deleted product, written by the PostgreSQL trigger trg_product_archive_delete.
- * The application only reads it.
- */
+
 #[ORM\Entity(repositoryClass: ProductArchiveRepository::class, readOnly: true)]
 class ProductArchive
 {

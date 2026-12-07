@@ -48,7 +48,4 @@ final class DiscoveryController extends AbstractController
     {
         return $this->json(['url' => $this->generateUrl('api_discovery_square', ['number' => $number])]);
     }
-
-
-    // TP : écrire ici show(), create(), puis (facultatif) update() et delete().
 }

@@ -30,13 +30,6 @@ final class ClientController extends AbstractController
         return $this->json(array_map($this->summarize(...), $client));
     }
 
-    /*#[Route('/clients/{clientId<\d+>}', name: 'id', methods: ['GET'])]
-    public function clientById(int $clientId): JsonResponse
-    {
-        $client = $this->repository->findBy(['id' => $clientId], ['lastName' => 'ASC', 'firstName' => 'ASC']);
-        return $this->json(array_map($this->summarize(...), $client));
-    }*/
-
     #[Route('/{id<\d+>}', name: 'show', methods: ['GET'])]
     public function show(Client $client): JsonResponse
     {
@@ -62,7 +55,7 @@ final class ClientController extends AbstractController
             'id' => $client->getId(),
             'lastName' => $client->getLastName(),
             'city' => $client->getCity(),
-            //'url' => $this->generateUrl('api_product_show', ['id' => $product->getId()]),
+            'url' => $this->generateUrl('api_client_show', ['id' => $client->getId()]),
         ];
     }
 }

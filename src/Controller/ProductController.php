@@ -2,45 +2,35 @@
 
 namespace App\Controller;
 
+use App\Dto\ProductInput;
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
-use Symfony\Component\Serializer\SerializerInterface;
 
-#[Route('/api/products', name: 'api_product_', format: 'json')]
+#[Route('/api', name: 'api_')]
 final class ProductController extends AbstractController
 {
-    public function __construct(
-        private readonly ProductRepository $repository,
-        private readonly EntityManagerInterface $em,
-        private readonly SerializerInterface $serializer,
-    ) {
-    }
-
-    #[Route('', name: 'product_list', methods: ['GET'])]
+    #[Route('/products', name: 'product_list', methods: ['GET'])]
     public function list(ProductRepository $repository): JsonResponse
     {
-        return $this->json(array_map($this->summarize(...), $repository->findAll()));
+        return $this->json($repository->findAll(), context: ['groups' => ['product:list']]);
     }
 
-    // TP : écrire ici show(), create(), puis (facultatif) update() et delete().
-
-    #[Route('/{id<\d+>}', name: 'show', methods: ['GET'])]
+    #[Route('/products/{id<\d+>}', name: 'product_show', methods: ['GET'])]
     public function show(Product $product): JsonResponse
     {
-        return $this->json($this->summarize($product));
+        return $this->json($product, context: ['groups' => ['product:item']]);
     }
 
-    #[Route('/{reference<P-\d{3}>}', name: 'product_show_reference', methods: ['GET'])]
+    #[Route('/products/{reference<P-\d{3}>}', name: 'product_show_reference', methods: ['GET'])]
     public function showByReference(
         #[MapEntity(mapping: ['reference' => 'reference'])] Product $product,
     ): JsonResponse {
@@ -51,6 +41,7 @@ final class ProductController extends AbstractController
     public function byCategory(Category $category, ProductRepository $repository): JsonResponse
     {
         $products = $repository->findBy(['category' => $category], ['name' => 'ASC']);
+
         return $this->json(array_map($this->summarize(...), $products));
     }
 
@@ -62,5 +53,24 @@ final class ProductController extends AbstractController
             'unitPrice' => $product->getUnitPrice(),
             'url' => $this->generateUrl('api_product_show', ['id' => $product->getId()]),
         ];
+    }
+
+    #[Route('/products', name: 'product_create', methods: ['POST'])]
+    public function create(#[MapRequestPayload] ProductInput $input, CategoryRepository $categories, EntityManagerInterface $em): JsonResponse
+    {
+        $product = (new Product())
+            ->setReference($input->reference)
+            ->setName($input->name)
+            ->setUnitPrice($input->unitPrice)
+            ->setCategory($categories->find(1));   // for now, every product goes to category 1
+        $em->persist($product);
+        $em->flush();
+
+        return $this->json(
+            $product,
+            Response::HTTP_CREATED,
+            ['Location' => $this->generateUrl('api_product_show', ['id' => $product->getId()])],
+            ['groups' => ['product:item']],
+        );
     }
 }

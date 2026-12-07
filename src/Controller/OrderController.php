@@ -37,6 +37,7 @@ final class OrderController extends AbstractController
                 'unitPrice' => $product->getUnitPrice()];
             $total += $item->getQuantity() * $product->getUnitPrice();
         }
+
         return $this->json([
             'id' => $order->getId(),
             'date' => $order->getOrderDate()->format('Y-m-d'),
