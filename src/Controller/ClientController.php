@@ -2,14 +2,16 @@
 
 namespace App\Controller;
 
+use App\Dto\ClientInput;
 use App\Entity\Client;
 use App\Entity\Order;
 use App\Repository\ClientRepository;
 use App\Repository\OrderRepository;
-use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
@@ -49,10 +51,29 @@ final class ClientController extends AbstractController
                                     ], $orders));
     }
 
+    #[Route('', name: 'create', methods: ['POST'])]
+    public function create(#[MapRequestPayload] ClientInput $input, EntityManagerInterface $em):
+    JsonResponse
+    {
+        $client = (new Client())
+            ->setFirstName($input->firstName)
+            ->setLastName($input->lastName)
+            ->setEmail($input->email)
+            ->setCity($input->city);
+        $em->persist($client);
+        $em->flush();
+        return $this->json(
+            $this->summarize($client),
+            Response::HTTP_CREATED,
+            ['Location' => $this->generateUrl('api_client_show', ['id' => $client->getId()])],
+        );
+    }
+
     private function summarize(Client $client): array
     {
         return [
             'id' => $client->getId(),
+            'firstName' => $client->getFirstName(),
             'lastName' => $client->getLastName(),
             'city' => $client->getCity(),
             'url' => $this->generateUrl('api_client_show', ['id' => $client->getId()]),
