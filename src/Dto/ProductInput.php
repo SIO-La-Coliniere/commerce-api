@@ -7,7 +7,6 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[UniqueEntity(fields: ['reference'], entityClass: Product::class)]
-
 final readonly class ProductInput
 {
     public function __construct(
@@ -15,13 +14,16 @@ final readonly class ProductInput
         #[Assert\Regex('/^P-\d{3}$/D')]
         public string $reference,
 
-        #[Assert\Length(max: 50)]
+        #[Assert\Length(max: 100)]
         #[Assert\NotBlank(normalizer: 'trim')]
         public string $name,
 
         #[Assert\Positive]
         #[Assert\LessThan(100000)]
         public float $unitPrice,
+
+        #[Assert\Positive]
+        public int $categoryId,
     ) {
     }
 }

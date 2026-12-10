@@ -19,13 +19,13 @@ final readonly class ClientInput
         public string $firstName,
 
         #[Assert\NotBlank(normalizer: 'trim')]
-        #[Assert\Length(max: 100)]
-        #[Assert\Email]
-        public string $email,
-
-        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 50)]
         public string $city,
+
+        #[Assert\NotBlank(allowNull: true, normalizer: 'trim')]
+        #[Assert\Length(max: 100)]
+        #[Assert\Email]
+        public ?string $email = null,
     ) {
     }
 }

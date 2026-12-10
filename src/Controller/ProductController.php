@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api', name: 'api_')]
@@ -58,11 +59,17 @@ final class ProductController extends AbstractController
     #[Route('/products', name: 'product_create', methods: ['POST'])]
     public function create(#[MapRequestPayload] ProductInput $input, CategoryRepository $categories, EntityManagerInterface $em): JsonResponse
     {
+        $category = $categories->find($input->categoryId)
+            ?? throw new UnprocessableEntityHttpException('Unknown category.');
+
         $product = (new Product())
             ->setReference($input->reference)
             ->setName($input->name)
             ->setUnitPrice($input->unitPrice)
-            ->setCategory($categories->find(1));   // for now, every product goes to category 1
+            ->setStock(0)
+            ->setActive(false)
+            ->setCategory($category);
+
         $em->persist($product);
         $em->flush();
 
