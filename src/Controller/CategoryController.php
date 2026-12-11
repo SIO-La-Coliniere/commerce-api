@@ -26,6 +26,18 @@ final class CategoryController extends AbstractController
     {
         return $this->json($category, context: ['groups' => ['category:item', 'product:list']]);
     }
+    # Ajouts de ma part
+    #[Route('/', name: 'modify', methods: ['PATCH'])]
+    public function modify(#[MapRequestPayload] Category $category): JsonResponse
+    {
+        return $this->json($category);
+    }
+
+    #[Route('', name: 'delete', methods: ['DELETE'])]
+    public function delete(Category $category): JsonResponse
+    {
+        return $this->json($category);
+    }
 
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(#[MapRequestPayload] CategoryInput $input, EntityManagerInterface $em): JsonResponse
