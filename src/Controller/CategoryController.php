@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/categories', name: 'api_category_')]
@@ -40,5 +41,27 @@ final class CategoryController extends AbstractController
             ['Location' => $this->generateUrl('api_category_show', ['id' => $category->getId()])],
             ['groups' => ['category:list']],
         );
+    }
+
+    #[Route('/{id<\d+>}', name: 'update', methods: ['PUT'])]
+    public function update(Category $category, #[MapRequestPayload] CategoryInput $input, EntityManagerInterface $em): JsonResponse
+    {
+        $category->setLabel($input->label);
+        $em->flush();
+
+        return $this->json($category, context: ['groups' => ['category:list']]);
+    }
+
+    #[Route('/{id<\d+>}', name: 'delete', methods: ['DELETE'])]
+    public function delete(Category $category, EntityManagerInterface $em): Response
+    {
+        if (!$category->getProducts()->isEmpty()) {
+            throw new ConflictHttpException('Category still has products.');
+        }
+
+        $em->remove($category);
+        $em->flush();
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 }
