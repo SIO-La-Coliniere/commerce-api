@@ -43,7 +43,7 @@ final class CategoryController extends AbstractController
         );
     }
 
-    #[Route('/{id<\d+>}', name: 'update', methods: ['PUT'])]
+    #[Route('/{id<\d+>}', name: 'update', methods: ['PATCH'])]
     public function update(Category $category, #[MapRequestPayload] CategoryInput $input, EntityManagerInterface $em): JsonResponse
     {
         $category->setLabel($input->label);
