@@ -41,4 +41,26 @@ final class CategoryController extends AbstractController
             ['groups' => ['category:list']],
         );
     }
+
+    #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
+    public function delete(Category $category, EntityManagerInterface $em): JsonResponse
+    {
+        $em->remove($category);
+        $em->flush();
+        return $this->json(null, Response::HTTP_NO_CONTENT);
+    }
+
+    #[Route('/{id}', name: 'update', methods: ['PATCH'])]
+    public function update(Category $category, CategoryInput $input, EntityManagerInterface $em): JsonResponse
+    {
+        $category->setLabel($input->label);
+        $em->persist($category);
+        $em->flush();
+        return $this->json(
+            $category,
+            Response::HTTP_OK,
+            ['Location' => $this->generateUrl('api_category_show', ['id' => $category->getId()])],
+            ['groups' => ['category:list']],
+        );
+    }
 }

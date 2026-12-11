@@ -74,8 +74,7 @@ class AppFixtures extends Fixture
                 ->setStock($stock)
                 ->setActive($active)
                 ->setCategory($categories[$category])
-                ->setSupplier(null === $supplier ? null : $suppliers[$supplier])
-                ->setPurchasePrice($purchasePrice);
+                ->setSupplier(null === $supplier ? null : $suppliers[$supplier]);
             $manager->persist($products[$id]);
         }
 
