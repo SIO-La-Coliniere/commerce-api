@@ -58,7 +58,7 @@ final class CategoryController extends AbstractController
         return $this->json(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/{id}', name: 'modify', methods: ['PATCH'])]
+    #[Route('/{id}', name: 'modify', methods: ['PATCH'])] // vu que Category n'a qu'un attribut, on pourrait utiliser PUT à la place
     public function modify(#[MapRequestPayload] CategoryInput $categoryInput, Category $category, EntityManagerInterface $em): JsonResponse{
         $category->setLabel($categoryInput->label);
         $em->flush();
