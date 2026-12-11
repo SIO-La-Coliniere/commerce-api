@@ -80,4 +80,12 @@ final class ProductController extends AbstractController
             ['groups' => ['product:item']],
         );
     }
+
+    #[Route('/products/{id}', name: 'product_delete', methods: ['DELETE'])]
+    public function delete(Product $product, EntityManagerInterface $em): JsonResponse
+    {
+        $em->remove($product);
+        $em->flush();
+        return $this->json(null);
+    }
 }
