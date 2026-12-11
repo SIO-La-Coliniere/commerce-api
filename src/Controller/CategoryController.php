@@ -44,8 +44,12 @@ final class CategoryController extends AbstractController
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(Category $category, EntityManagerInterface $em): JsonResponse
+    public function delete(?Category $category, EntityManagerInterface $em): JsonResponse
     {
+        if ($category === null){
+            return $this->json(["message" => "Category does not exist."], Response::HTTP_NOT_FOUND);
+        }
+
         $em->remove($category);
         try {
             $em->flush();
@@ -59,11 +63,13 @@ final class CategoryController extends AbstractController
     }
 
     #[Route('/{id}', name: 'modify', methods: ['PATCH'])] // vu que Category n'a qu'un attribut, on pourrait utiliser PUT à la place
-    public function modify(#[MapRequestPayload] CategoryInput $categoryInput, Category $category, EntityManagerInterface $em): JsonResponse{
-        $category->setLabel($categoryInput->label);
-        $em->flush();
-        return $this->json(Response::HTTP_OK);
-
+    public function modify(#[MapRequestPayload] CategoryInput $categoryInput, ?Category $category, EntityManagerInterface $em): JsonResponse{
+        if ($category === null){
+            return $this->json(["message" => "Category does not exist."], Response::HTTP_NOT_FOUND);
+        }
+           $category->setLabel($categoryInput->label);
+           $em->flush();
+           return $this->json(Response::HTTP_OK);
 
     }
 
