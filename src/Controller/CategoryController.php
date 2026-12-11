@@ -41,4 +41,13 @@ final class CategoryController extends AbstractController
             ['groups' => ['category:list']],
         );
     }
+
+    #[Route('', name: 'category_update', methods: ['PATCH'])]
+    public function update(Category $category, CategoryInput $input, EntityManagerInterface $em): JsonResponse
+    {
+        $category->setLabel($input->label);
+    }
+
+
+
 }
