@@ -9,11 +9,14 @@ use App\Repository\ClientRepository;
 use App\Repository\OrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 #[Route('/api/clients', name: 'api_client_', format: 'json')]
 final class ClientController extends AbstractController
@@ -25,12 +28,41 @@ final class ClientController extends AbstractController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
+    // #[Route('', name: 'list', methods: ['GET'])]
     public function clients(): JsonResponse
     {
         $client = $this->repository->findBy([], ['lastName' => 'ASC', 'firstName' => 'ASC']);
         return $this->json(array_map($this->summarize(...), $client));
     }
+
+
+    #[Route('', name: 'create', methods: ['POST'])]
+    public function create(#[MapRequestPayload] ClientInput $input): JsonResponse
+    {
+        try {
+            $client = new Client();
+            $client->setFirstName($input->firstName);
+            $client->setLastName($input->lastName);
+            $client->setCity($input->city);
+            $client->setEmail($input->email);
+
+            $this->em->persist($client);
+            $this->em->flush();
+
+            return $this->json(
+                $this->summarize($client),
+                201,
+                ['Location' => $this->generateUrl(
+                    'api_client_show',
+                    ['id' => $client->getId()],
+                    UrlGeneratorInterface::ABSOLUTE_URL
+                )]
+            );
+        } catch (UniqueConstraintViolationException $e) {
+            throw new ConflictHttpException('Un client avec cette adresse e-mail existe déjà.', $e);
+        }
+    }
+
 
     #[Route('/{id<\d+>}', name: 'show', methods: ['GET'])]
     public function show(Client $client): JsonResponse
@@ -49,24 +81,6 @@ final class ClientController extends AbstractController
                                         'orderDate' => $order->getOrderDate()->format('Y-m-d H:i:s'),
                                         'status' => $order->getStatus(),
                                     ], $orders));
-    }
-
-    #[Route('', name: 'create', methods: ['POST'])]
-    public function create(#[MapRequestPayload] ClientInput $input, EntityManagerInterface $em):
-    JsonResponse
-    {
-        $client = (new Client())
-            ->setFirstName($input->firstName)
-            ->setLastName($input->lastName)
-            ->setEmail($input->email)
-            ->setCity($input->city);
-        $em->persist($client);
-        $em->flush();
-        return $this->json(
-            $this->summarize($client),
-            Response::HTTP_CREATED,
-            ['Location' => $this->generateUrl('api_client_show', ['id' => $client->getId()])],
-        );
     }
 
     private function summarize(Client $client): array

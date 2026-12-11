@@ -14,8 +14,8 @@ final readonly class ProductInput
         #[Assert\Regex('/^P-\d{3}$/D')]
         public string $reference,
 
-        #[Assert\Length(max: 100)]
         #[Assert\NotBlank(normalizer: 'trim')]
+        #[Assert\Length(max: 100)]
         public string $name,
 
         #[Assert\Positive]
